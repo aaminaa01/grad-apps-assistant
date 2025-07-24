@@ -6,6 +6,8 @@ load_dotenv()
 
 
 def find_author_websites(author_name: str) -> list[str]:
+    """Gets author's personal and research websites."""
+
     query = f"What are {author_name}'s research, university and personal websites?"
     search_tool = TavilySearch(
         max_results=5,

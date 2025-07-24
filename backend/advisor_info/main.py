@@ -4,9 +4,10 @@ from extract import analyze_author_info
 
 
 def advisor_lookup(author_name):
+    """Lookup whether an author is suitable as a graduate advisor."""
     urls = find_author_websites(author_name)
     docs = extract_website_content(urls)
-    info = analyze_author_info(author_name, docs)
+    info = analyze_author_info(docs)
     return info
 
 

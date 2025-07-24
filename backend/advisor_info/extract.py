@@ -11,7 +11,9 @@ if not os.environ.get("GOOGLE_API_KEY"):
 
 model = init_chat_model("gemini-2.0-flash", model_provider="google_genai")
 
-def analyze_author_info(author_name: str, docs) -> list:
+def analyze_author_info(docs) -> list:
+    """Get contact info and research interests of the provided author."""
+
     prompt = ChatPromptTemplate.from_template(
         """
         Given the following academic webpage content:

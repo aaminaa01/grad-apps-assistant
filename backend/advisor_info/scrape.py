@@ -6,6 +6,8 @@ load_dotenv()
 
 
 def extract_website_content(urls: list[str]) -> list[str]:
+    """Extract content of all websites relevant to the author."""
+
     all_docs = []
     for url in urls:
         try:
