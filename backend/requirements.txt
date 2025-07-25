@@ -1,3 +1,11 @@
 langchain-community
 tavily-python
 dotenv
+arxiv
+pymupdf
+sentence-transformers
+langchain_core
+langchain-google-genai
+langchain_huggingface
+literalai
+chromadb
