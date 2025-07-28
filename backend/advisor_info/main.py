@@ -1,6 +1,6 @@
-from search import find_author_websites
-from scrape import extract_website_content
-from extract import analyze_author_info
+from backend.advisor_info.search import find_author_websites
+from backend.advisor_info.scrape import extract_website_content
+from backend.advisor_info.extract import analyze_author_info
 
 
 def advisor_lookup(author_name):

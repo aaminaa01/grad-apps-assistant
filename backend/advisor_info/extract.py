@@ -6,10 +6,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 if not os.environ.get("GOOGLE_API_KEY"):
-    os.environ["GOOGLE_API_KEY"] = getpass.getpass("Enter API key for Google Gemini: ")
+    os.environ["GOOGLE_API_KEY"] = getpass.getpass(
+        "Enter API key for Google Gemini: "
+    )
 
 
 model = init_chat_model("gemini-2.0-flash", model_provider="google_genai")
+
 
 def analyze_author_info(docs) -> list:
     """Get contact info and research interests of the provided author."""
@@ -26,7 +29,8 @@ def analyze_author_info(docs) -> list:
         3. Whether they are accepting graduate students (PhD or MS)
         4. Any eligibility criteria or instructions for prospective students.
 
-        Return answers clearly labeled.
+        Return answers clearly labeled, do not make any requests or ask questions.
+        If there was no content provided to you, simply say 'Unable to extract information'.
         """
     )
     outputs = []

@@ -1,28 +1,40 @@
-from langchain_community.document_loaders import ScrapingAntLoader
-import os
-
-from dotenv import load_dotenv
-load_dotenv()
+import requests
+from bs4 import BeautifulSoup
+import time
 
 
-def extract_website_content(urls: list[str]) -> list[str]:
-    """Extract content of all websites relevant to the author."""
+def extract_website_content(urls: list[str]) -> list[tuple[str, str]]:
+    """Extract visible text content from the given URLs using BeautifulSoup."""
+
+    headers = {
+        "User-Agent": "Mozilla/5.0"
+    }
 
     all_docs = []
+
     for url in urls:
         try:
-            loader = ScrapingAntLoader(
-                [url],
-                api_key=os.environ.get("SCRAPINGANT_API_KEY"),
-                continue_on_failure=True
-            )
+            print(f"🌐 Fetching: {url}")
+            response = requests.get(url, headers=headers, timeout=10)
+            response.raise_for_status()
 
-            docs = loader.load()
-            if docs:
-                all_docs.append((url, docs[0].page_content))
-        except (ValueError, RuntimeError, ImportError) as e:
-            print(f"Failed to load {url}: {e}")
+            soup = BeautifulSoup(response.text, "html.parser")
+
+            # Remove unwanted tags
+            for script in soup(["script", "style", "header", "footer", "nav", "aside"]):
+                script.extract()
+
+            # Get visible text
+            text = soup.get_text(separator="\n")
+            lines = [line.strip() for line in text.splitlines()]
+            visible_text = "\n".join(line for line in lines if line)
+
+            all_docs.append((url, visible_text))
+
+            time.sleep(1)  # be polite and avoid hammering sites
+        except requests.RequestException as e:
+            print(f"❌ Failed to load {url}: {e}")
         except Exception as e:
-            # Log unexpected exceptions separately
-            print(f"Unexpected error loading {url}: {e}")
+            print(f"⚠️ Unexpected error with {url}: {e}")
+
     return all_docs

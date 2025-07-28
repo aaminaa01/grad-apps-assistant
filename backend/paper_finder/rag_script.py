@@ -3,7 +3,6 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.chains import RetrievalQA
 from langchain_community.vectorstores import Chroma
-# from langchain.embeddings import HuggingFaceEmbeddings
 from langchain_huggingface import HuggingFaceEmbeddings
 
 from collections import defaultdict
@@ -12,10 +11,12 @@ import webbrowser
 
 
 def chunk_pdf(pdf_path):
+    '''Chunk the given PDF using RecursiveCharacterTextSplitter'''
     loader = PyPDFLoader(pdf_path)
     docs = loader.load()
 
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=100)
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, 
+                                                   chunk_overlap=100)
     chunked_docs = []
     for doc in docs:
         chunks = text_splitter.split_documents([doc])
@@ -24,9 +25,10 @@ def chunk_pdf(pdf_path):
             chunk.metadata['source'] = doc.metadata['source']
             chunked_docs.append(chunk)
     return chunked_docs
-    
+  
 
 def chunk_all_pdfs_in_folder(folder_path="downloaded_papers"):
+    '''Chunk all PDFs in the downloaded papers folder'''
     all_chunks = []
     folder = Path(folder_path)
     for pdf_file in folder.glob("*.pdf"):
@@ -42,7 +44,10 @@ def chunk_all_pdfs_in_folder(folder_path="downloaded_papers"):
 
 
 def get_qa_chain(chunked_papers, model):
-    embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+    '''Create chain for asking questions from the embedded, chunked papers'''
+    embeddings = HuggingFaceEmbeddings(
+        model_name="sentence-transformers/all-MiniLM-L6-v2"
+        )
 
     db = Chroma.from_documents(
         documents=chunked_papers,
@@ -62,6 +67,7 @@ def get_qa_chain(chunked_papers, model):
 
 
 def qna(qa_chain):
+    '''Ask questions about the paper'''
     while True:
         question = input("What would you like to know about the paper? Type 'exit' to exit. ")
         if question.lower() == "exit":
