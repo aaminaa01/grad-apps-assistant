@@ -69,3 +69,13 @@ streamlit run main.py
 ``` 
 
 Visit: http://localhost:8501
+
+---
+
+## 🚀 Dockerised Setup
+
+Run the following commands:
+```bash
+docker compose build
+docker compose up
+```
