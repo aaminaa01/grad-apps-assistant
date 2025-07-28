@@ -62,12 +62,9 @@ if st.session_state.query_submitted:
         st.markdown("### 📄 Results")
         for i, paper in enumerate(st.session_state.papers):
             with st.expander(f"{i+1}. {paper.metadata['Title']}"):
-                st.markdown(f"**Authors**: {paper.metadata.get('Authors',
-                                                               'N/A')}")
-                st.markdown(f"**Published**: {paper.metadata.get('Published',
-                                                                 'N/A')}")
-                st.markdown(f"**Abstract**: {paper.metadata.get('Summary', 
-                                                                'N/A')}")
+                st.markdown(f"**Authors**: {paper.metadata.get('Authors','N/A')}")
+                st.markdown(f"**Published**: {paper.metadata.get('Published','N/A')}")
+                st.markdown(f"**Abstract**: {paper.metadata.get('Summary','N/A')}")
                 if st.button("🧠 Open QnA + Author Info", key=f"qna_{i}"):
                     st.session_state.selected_paper = paper
                     st.switch_page("pages/qna_page.py")
