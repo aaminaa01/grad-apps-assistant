@@ -81,3 +81,9 @@ Run the following commands:
 docker compose build
 docker compose up
 ```
+
+---
+## Next Optimizations
+
+- Improve latency of answer retrieval + website scraping
+- Refine scraping logic to only include most useful websites
