@@ -9,3 +9,4 @@ langchain-google-genai
 langchain_huggingface
 literalai
 chromadb
+pypdf

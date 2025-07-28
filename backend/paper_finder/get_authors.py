@@ -1,6 +1,7 @@
 from langchain_community.document_loaders import ArxivLoader
 from langchain_core.documents import Document
 
+
 def find_potential_advisors(keywords: str, max_results: int = 10) -> list[str]:
     # Load papers from arXiv
     loader = ArxivLoader(query=keywords, load_max_docs=max_results)
