@@ -6,6 +6,13 @@ from urllib.parse import quote
 from backend.paper_finder.rag_script import chunk_pdf, get_qa_chain
 from backend.advisor_info.main import advisor_lookup
 from langchain.chat_models import init_chat_model
+import asyncio
+
+# Ensure asyncio event loop is set in Streamlit's thread
+try:
+    asyncio.get_running_loop()
+except RuntimeError:
+    asyncio.set_event_loop(asyncio.new_event_loop())
 
 load_dotenv()
 if not os.environ.get("GOOGLE_API_KEY"):

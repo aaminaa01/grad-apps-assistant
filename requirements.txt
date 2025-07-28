@@ -3,7 +3,7 @@ tavily-python
 dotenv
 arxiv
 pymupdf
-sentence-transformers
+# sentence-transformers
 langchain_core
 langchain-google-genai
 langchain_huggingface
@@ -13,3 +13,4 @@ pypdf
 streamlit
 bs4
 langchain-tavily
+google-generativeai

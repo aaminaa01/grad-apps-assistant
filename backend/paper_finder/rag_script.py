@@ -1,9 +1,13 @@
-
+import getpass
+import os
+from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.chains import RetrievalQA
 from langchain_community.vectorstores import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
+# from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_community.embeddings import GooglePalmEmbeddings
 
 from collections import defaultdict
 from pathlib import Path
@@ -45,9 +49,22 @@ def chunk_all_pdfs_in_folder(folder_path="downloaded_papers"):
 
 def get_qa_chain(chunked_papers, model):
     '''Create chain for asking questions from the embedded, chunked papers'''
-    embeddings = HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-MiniLM-L6-v2"
+    # embeddings = HuggingFaceEmbeddings(
+    #     model_name="sentence-transformers/all-MiniLM-L6-v2"
+    #     )
+
+
+    load_dotenv()
+    if not os.environ.get("GOOGLE_API_KEY"):
+        os.environ["GOOGLE_API_KEY"] = getpass.getpass(
+            "Enter API key for Google Gemini: "
+            )
+    
+    embeddings = GoogleGenerativeAIEmbeddings(
+        model="models/gemini-embedding-exp-03-07",
+        task_type="retrieval_document"
         )
+
 
     db = Chroma.from_documents(
         documents=chunked_papers,
