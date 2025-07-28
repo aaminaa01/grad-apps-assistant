@@ -9,6 +9,7 @@ This project lets you:
 
 ## 📁 Project Structure
 
+```bash
 .
 ├── backend
 │   ├── advisor_info
@@ -27,7 +28,7 @@ This project lets you:
 │   └── qna_page.py
 ├── README.md
 └── requirements.txt
-
+```
 
 ---
 
