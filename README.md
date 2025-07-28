@@ -9,24 +9,25 @@ This project lets you:
 
 ## 📁 Project Structure
 
-├── .env.example # Template for environment variables
-
-|── downloaded_papers/ # Stores locally downloaded PDFs
-
-├── pages/
-
-    └── qna_page.py # Streamlit Q&A and advisor page
-
-├── backend/
-    ├── paper_finder/ # ArXiv search + embedding logic
-    └── advisor_info/ # Advisor web scraping + LLM analysis
-├── requirements.txt
-
+.
+├── backend
+│   ├── advisor_info
+│   │   ├── extract.py
+│   │   ├── main.py
+│   │   ├── scrape.py
+│   │   └── search.py
+│   └── paper_finder
+│       ├── main.py
+│       ├── rag_script.py
+│       └── retreive_papers.py
+├── directory-structure.md
+├── docker-compose.yml
 ├── Dockerfile
-
+├── pages
+│   └── qna_page.py
 ├── README.md
+└── requirements.txt
 
-└── main.py # Main Streamlit page
 
 ---
 
