@@ -1,11 +1,19 @@
 import os
 import getpass
 import yaml
+import logging
 from langchain.chat_models import init_chat_model
 from langchain_core.prompts import ChatPromptTemplate
 from dotenv import load_dotenv
 from configs.prompts import get_author_info_prompt
 load_dotenv()
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+)
+logger = logging.getLogger(__name__)
 
 if not os.environ.get("GOOGLE_API_KEY"):
     os.environ["GOOGLE_API_KEY"] = getpass.getpass(
@@ -53,9 +61,9 @@ def analyze_author_info(docs) -> list:
             chain = prompt | model
             response = chain.invoke({"page_content": content})
             outputs.append((url, response.content))
-            print(response.content)
+            logger.info(response.content)
         except RuntimeError as e:
-            print(f"Runtime error with LLM on {url}: {e}")
+            logger.error(f"Runtime error with LLM on {url}: {e}")
         except ValueError as e:
-            print(f"Value error with LLM on {url}: {e}")
+            logger.error(f"Value error with LLM on {url}: {e}")
     return outputs

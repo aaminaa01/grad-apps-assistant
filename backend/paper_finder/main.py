@@ -51,8 +51,6 @@ if __name__ == "__main__":
 
     user_input = input("📨 What topic are you interested in? ")
     keywords = get_keywords_from_input(user_input, model)
-    
-    print(f"🔎 Inferred search terms: {keywords}")
 
     if isinstance(keywords, list):
         query = " ".join(keywords)

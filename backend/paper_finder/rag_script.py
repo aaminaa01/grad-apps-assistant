@@ -1,4 +1,5 @@
 import getpass
+import logging
 import os
 import yaml
 from typing import List
@@ -21,6 +22,13 @@ embedding_model = config["embedding"]["model"]
 embedding_task_type = config["embedding"]["task_type"]
 embedding_persist_directory = config["embedding"]["persist_directory"]
 
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+)
+
+logger = logging.getLogger(__name__)
 
 def chunk_pdf(pdf_path: str) -> List:
     """
@@ -67,13 +75,13 @@ def chunk_all_pdfs_in_folder(folder_path: str = "downloaded_papers") -> List:
     folder = Path(folder_path)
     for pdf_file in folder.glob("*.pdf"):
         try:
-            print(f"📄 Processing {pdf_file.name}")
+            logger.info(f"Processing {pdf_file.name}")
             chunks = chunk_pdf(str(pdf_file))
             all_chunks.extend(chunks)
-            print(f"✅ Chunked {len(chunks)} chunks from {pdf_file.name}")
+            logger.info(f"Chunked {len(chunks)} chunks from {pdf_file.name}")
         except Exception as e:
-            print(f"❌ Error processing {pdf_file.name}: {e}")
-    print(f"\n🧩 Total chunks: {len(all_chunks)}")
+            logger.error(f"Error processing {pdf_file.name}: {e}")
+    logger.info(f"\nTotal chunks: {len(all_chunks)}")
     return all_chunks
 
 
@@ -143,9 +151,6 @@ def qna(qa_chain: RetrievalQA) -> None:
         answer = result['result']
         source_docs = result['source_documents']
 
-        print("\n💬 Answer:")
-        print(answer)
-
         # Group page numbers by PDF source
         file_pages = defaultdict(set)
         for doc in source_docs:
@@ -154,13 +159,10 @@ def qna(qa_chain: RetrievalQA) -> None:
             page = metadata.get('page', 0)
             file_pages[source].add(page + 1)  # page is 0-indexed
 
-        print("\n📚 Source Metadata:")
         for i, (source, pages) in enumerate(file_pages.items()):
             pages_sorted = sorted(pages)
-            print(f"Result #{i+1}: File: {source}")
-            print(f"🔢 Pages Mentioned: {pages_sorted}")
             first_page = pages_sorted[0]
             page_url = f"http://localhost:8050/{source}#page={first_page}"
-            print(f"🔗 Opening source page: {page_url}")
+            logger.info(f"Opening source page: {page_url}")
             webbrowser.open_new_tab(page_url)
 

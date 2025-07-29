@@ -37,4 +37,3 @@ def advisor_lookup(author_name):
 if __name__ == "__main__":
     author = input("Enter author name: ")
     result = advisor_lookup(author)
-    print(result)

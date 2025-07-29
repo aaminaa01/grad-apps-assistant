@@ -1,3 +1,4 @@
+import logging
 import os
 from pathlib import Path
 from langchain_core.prompts import ChatPromptTemplate
@@ -6,6 +7,13 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_community.utilities.arxiv import ArxivAPIWrapper
 import requests
 from typing import List, Union
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+)
+logger = logging.getLogger(__name__)
 
 
 def get_keywords_from_input(user_input: str, llm: BaseChatModel) -> Union[List[str], str]:
@@ -85,7 +93,6 @@ def get_papers(query: str, save_dir: str = "downloaded_papers") -> List:
     os.makedirs(save_dir, exist_ok=True)
 
     for doc in docs:
-        print(doc.metadata)
         pdf_path = Path(save_dir) / f"{doc.metadata['Title']}.pdf"
 
         pdf_url = None
@@ -95,7 +102,7 @@ def get_papers(query: str, save_dir: str = "downloaded_papers") -> List:
                 break
 
         if not pdf_url:
-            print(f"❌ No PDF URL found for {doc.metadata['Title']}")
+            logger.info("No PDF URL found for %s", doc.metadata['Title'])
             continue
 
         if not pdf_path.exists():
@@ -104,10 +111,10 @@ def get_papers(query: str, save_dir: str = "downloaded_papers") -> List:
                 response.raise_for_status()
                 with open(pdf_path, "wb") as f:
                     f.write(response.content)
-                print(f"✅ PDF saved to {pdf_path}")
+                logger.info(f"PDF saved to {pdf_path}")
             except Exception as e:
-                print(f"❌ Failed to download PDF: {e}")
+                logger.error("Failed to download PDF: %s", e)
         else:
-            print(f"⚠️ PDF already exists: {pdf_path}")
+            logger.info(f"PDF already exists: {pdf_path}")
 
     return docs

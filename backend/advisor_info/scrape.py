@@ -1,6 +1,14 @@
 import requests
 from bs4 import BeautifulSoup
 import time
+import logging
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+)
+logger = logging.getLogger(__name__)
 
 
 def extract_website_content(urls: list[str]) -> list[tuple[str, str]]:
@@ -29,7 +37,7 @@ def extract_website_content(urls: list[str]) -> list[tuple[str, str]]:
 
     for url in urls:
         try:
-            print(f"🌐 Fetching: {url}")
+            logger.info(f"Fetching: {url}")
             response = requests.get(url, headers=headers, timeout=10)
             response.raise_for_status()
 
@@ -48,8 +56,8 @@ def extract_website_content(urls: list[str]) -> list[tuple[str, str]]:
 
             time.sleep(1)  # be polite and avoid hammering sites
         except requests.RequestException as e:
-            print(f"❌ Failed to load {url}: {e}")
+            logger.error(f"Failed to load {url}: {e}")
         except Exception as e:
-            print(f"⚠️ Unexpected error with {url}: {e}")
+            logger.error(f"Unexpected error with {url}: {e}")
 
     return all_docs
