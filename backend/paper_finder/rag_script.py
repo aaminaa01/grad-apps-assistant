@@ -30,6 +30,7 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
+
 def chunk_pdf(pdf_path: str) -> List:
     """
     Load and split a single PDF into smaller chunks recursively using
@@ -75,13 +76,13 @@ def chunk_all_pdfs_in_folder(folder_path: str = "downloaded_papers") -> List:
     folder = Path(folder_path)
     for pdf_file in folder.glob("*.pdf"):
         try:
-            logger.info(f"Processing {pdf_file.name}")
+            logger.info("Processing %s", pdf_file.name)
             chunks = chunk_pdf(str(pdf_file))
             all_chunks.extend(chunks)
-            logger.info(f"Chunked {len(chunks)} chunks from {pdf_file.name}")
+            logger.info("Chunked %i chunks from %s", len(chunks), pdf_file.name)
         except Exception as e:
-            logger.error(f"Error processing {pdf_file.name}: {e}")
-    logger.info(f"\nTotal chunks: {len(all_chunks)}")
+            logger.error("Error processing %s: %s", pdf_file.name, e)
+    logger.info("\nTotal chunks: %i", len(all_chunks))
     return all_chunks
 
 
@@ -163,6 +164,6 @@ def qna(qa_chain: RetrievalQA) -> None:
             pages_sorted = sorted(pages)
             first_page = pages_sorted[0]
             page_url = f"http://localhost:8050/{source}#page={first_page}"
-            logger.info(f"Opening source page: {page_url}")
+            logger.info("Opening source page: %s", page_url)
             webbrowser.open_new_tab(page_url)
 

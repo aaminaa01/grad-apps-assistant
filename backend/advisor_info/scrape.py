@@ -37,7 +37,7 @@ def extract_website_content(urls: list[str]) -> list[tuple[str, str]]:
 
     for url in urls:
         try:
-            logger.info(f"Fetching: {url}")
+            logger.info("Fetching: %s", url)
             response = requests.get(url, headers=headers, timeout=10)
             response.raise_for_status()
 
@@ -56,8 +56,8 @@ def extract_website_content(urls: list[str]) -> list[tuple[str, str]]:
 
             time.sleep(1)  # be polite and avoid hammering sites
         except requests.RequestException as e:
-            logger.error(f"Failed to load {url}: {e}")
+            logger.error("Failed to load %s: %s", url, e)
         except Exception as e:
-            logger.error(f"Unexpected error with {url}: {e}")
+            logger.error("Unexpected error with %s: %s", url, e)
 
     return all_docs

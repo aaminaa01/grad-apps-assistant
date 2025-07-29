@@ -63,7 +63,7 @@ def analyze_author_info(docs) -> list:
             outputs.append((url, response.content))
             logger.info(response.content)
         except RuntimeError as e:
-            logger.error(f"Runtime error with LLM on {url}: {e}")
+            logger.error("Runtime error with LLM on %s: %s", url, e)
         except ValueError as e:
-            logger.error(f"Value error with LLM on {url}: {e}")
+            logger.error("Value error with LLM on %s: %s", url, e)
     return outputs
