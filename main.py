@@ -1,6 +1,7 @@
 import streamlit as st
 import os
 import getpass
+import yaml
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
 from backend.paper_finder.retreive_papers import get_papers
@@ -16,8 +17,14 @@ if not os.environ.get("GOOGLE_API_KEY"):
         )
 st.session_state.GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY")
 
+with open("configs/config.yaml", "r", encoding="utf-8") as f:
+    config = yaml.safe_load(f)
+
+chat_model = config["chat"]["model"]
+chat_model_provider = config["chat"]["provider"]
+
 # Initialize chat model for extracting search terms for user input
-model = init_chat_model("gemini-2.0-flash", model_provider="google_genai") 
+model = init_chat_model(chat_model, model_provider=chat_model_provider) 
 
 # Initialize session state
 if "keywords" not in st.session_state:

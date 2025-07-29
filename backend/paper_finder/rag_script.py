@@ -1,7 +1,10 @@
 import getpass
 import os
+import yaml
+from typing import List
 from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.chains import RetrievalQA
 from langchain_community.vectorstores import Chroma
@@ -11,14 +14,34 @@ from collections import defaultdict
 from pathlib import Path
 import webbrowser
 
+with open("configs/config.yaml", "r", encoding="utf-8") as f:
+    config = yaml.safe_load(f)
 
-def chunk_pdf(pdf_path):
-    '''Chunk the given PDF using RecursiveCharacterTextSplitter'''
+embedding_model = config["embedding"]["model"]
+embedding_task_type = config["embedding"]["task_type"]
+embedding_persist_directory = config["embedding"]["persist_directory"]
+
+
+def chunk_pdf(pdf_path: str) -> List:
+    """
+    Load and split a single PDF into smaller chunks recursively using
+    RecursiveCharacterTextSplitter.
+
+    Args:
+        pdf_path (str): Path to the PDF file.
+
+    Returns:
+        List: A list of chunked Document objects with metadata including page 
+        number and source.
+    """
     loader = PyPDFLoader(pdf_path)
     docs = loader.load()
 
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, 
-                                                   chunk_overlap=100)
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=500,
+        chunk_overlap=100
+    )
+
     chunked_docs = []
     for doc in docs:
         chunks = text_splitter.split_documents([doc])
@@ -27,16 +50,25 @@ def chunk_pdf(pdf_path):
             chunk.metadata['source'] = doc.metadata['source']
             chunked_docs.append(chunk)
     return chunked_docs
-  
 
-def chunk_all_pdfs_in_folder(folder_path="downloaded_papers"):
-    '''Chunk all PDFs in the downloaded papers folder'''
+
+def chunk_all_pdfs_in_folder(folder_path: str = "downloaded_papers") -> List:
+    """
+    Process and chunk all PDF files in the specified folder.
+
+    Args:
+        folder_path (str, optional): Path to the folder containing PDF files.
+                                     Defaults to "downloaded_papers".
+
+    Returns:
+        List: A combined list of chunks from all PDFs in the folder.
+    """
     all_chunks = []
     folder = Path(folder_path)
     for pdf_file in folder.glob("*.pdf"):
         try:
             print(f"📄 Processing {pdf_file.name}")
-            chunks = chunk_pdf(pdf_file)
+            chunks = chunk_pdf(str(pdf_file))
             all_chunks.extend(chunks)
             print(f"✅ Chunked {len(chunks)} chunks from {pdf_file.name}")
         except Exception as e:
@@ -45,24 +77,34 @@ def chunk_all_pdfs_in_folder(folder_path="downloaded_papers"):
     return all_chunks
 
 
-def get_qa_chain(chunked_papers, model):
-    '''Create chain for asking questions from the embedded, chunked papers'''
-    
+def get_qa_chain(chunked_papers: List, model: BaseChatModel) -> RetrievalQA:
+    """
+    Set up a RetrievalQA chain to allow question-answering over chunked 
+    documents.
+
+    Args:
+        chunked_papers (List): A list of chunked documents (from paper PDFs).
+        model: A LangChain-compatible language model instance.
+
+
+    Returns:
+        RetrievalQA: A LangChain RetrievalQA chain for querying the documents.
+    """
     load_dotenv()
     if not os.environ.get("GOOGLE_API_KEY"):
         os.environ["GOOGLE_API_KEY"] = getpass.getpass(
             "Enter API key for Google Gemini: "
             )
-        
+
     embeddings = GoogleGenerativeAIEmbeddings(
-        model="models/gemini-embedding-exp-03-07",
-        task_type="retrieval_document"
-        )
+        model=embedding_model,
+        task_type=embedding_task_type
+    )
 
     db = Chroma.from_documents(
         documents=chunked_papers,
         embedding=embeddings,
-        persist_directory="./chroma_db"  
+        persist_directory=embedding_persist_directory
     )
 
     retriever = db.as_retriever()
@@ -76,10 +118,23 @@ def get_qa_chain(chunked_papers, model):
     return qa_chain
 
 
-def qna(qa_chain):
-    '''Ask questions about the paper'''
+def qna(qa_chain: RetrievalQA) -> None:
+    """
+    Interactively ask questions about the papers via a RetrievalQA chain. The 
+    question-answer process will continue indefinitely unless the user 
+    explicitly exits.
+
+    Args:
+        qa_chain (RetrievalQA): The QA chain set up with embedded documents 
+        and the LLM to use for for retrieval augmented generation.
+
+    Returns:
+        None
+    """
     while True:
-        question = input("What would you like to know about the paper? Type 'exit' to exit. ")
+        question = input(
+            "What would you like to know about the paper? Type 'exit' to exit."
+            )
         if question.lower() == "exit":
             break
 
@@ -108,6 +163,4 @@ def qna(qa_chain):
             page_url = f"http://localhost:8050/{source}#page={first_page}"
             print(f"🔗 Opening source page: {page_url}")
             webbrowser.open_new_tab(page_url)
-
-
 

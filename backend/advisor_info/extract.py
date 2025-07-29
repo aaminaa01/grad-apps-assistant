@@ -1,8 +1,10 @@
 import os
 import getpass
+import yaml
 from langchain.chat_models import init_chat_model
 from langchain_core.prompts import ChatPromptTemplate
 from dotenv import load_dotenv
+from configs.prompts import get_author_info_prompt
 load_dotenv()
 
 if not os.environ.get("GOOGLE_API_KEY"):
@@ -10,29 +12,41 @@ if not os.environ.get("GOOGLE_API_KEY"):
         "Enter API key for Google Gemini: "
     )
 
+with open("configs/config.yaml", "r", encoding="utf-8") as f:
+    config = yaml.safe_load(f)
 
-model = init_chat_model("gemini-2.0-flash", model_provider="google_genai")
+chat_model = config["chat"]["model"]
+chat_model_provider = config["chat"]["provider"]
+
+model = init_chat_model(chat_model, model_provider=chat_model_provider)
 
 
 def analyze_author_info(docs) -> list:
-    """Get contact info and research interests of the provided author."""
+    """
+    Analyze scraped academic web pages to extract contact details and academic 
+    intent.
 
-    prompt = ChatPromptTemplate.from_template(
-        """
-        Given the following academic webpage content:
+    This function takes a list of (URL, text_content) tuples and uses an LLM 
+    to extract:
+      1. Contact email(s)
+      2. Research interests
+      3. Whether the author is currently accepting graduate students (PhD or 
+      MS)
+      4. Any eligibility criteria or instructions for prospective students
 
-        "{page_content}"
+    Args:
+        docs (List[Tuple[str, str]]): A list of tuples containing the URL of 
+        the webpage 
+                                      and its visible text content.
 
-        Extract the following:
-        1. Contact email(s)
-        2. Research interests
-        3. Whether they are accepting graduate students (PhD or MS)
-        4. Any eligibility criteria or instructions for prospective students.
+    Returns:
+        List[Tuple[str, str]]: A list of tuples where each entry contains:
+            - the URL of the source page (str)
+            - the LLM-extracted response (str)
+    """
 
-        Return answers clearly labeled, do not make any requests or ask questions.
-        If there was no content provided to you, simply say 'Unable to extract information'.
-        """
-    )
+    prompt = get_author_info_prompt()
+
     outputs = []
     for url, content in docs:
         try:

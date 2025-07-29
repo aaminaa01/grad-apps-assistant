@@ -1,6 +1,7 @@
 import streamlit as st
 import os
 import getpass
+import yaml
 from dotenv import load_dotenv
 from urllib.parse import quote
 from backend.paper_finder.rag_script import chunk_pdf, get_qa_chain
@@ -17,6 +18,12 @@ except RuntimeError:
 load_dotenv()
 if not os.environ.get("GOOGLE_API_KEY"):
     os.environ["GOOGLE_API_KEY"] = getpass.getpass("Enter API key for Google Gemini: ")
+
+with open("configs/config.yaml", "r", encoding="utf-8") as f:
+    config = yaml.safe_load(f)
+
+chat_model = config["chat"]["model"]
+chat_model_provider = config["chat"]["provider"]
         
 # Set page layout
 st.set_page_config(page_title="QnA + Advisor Info", layout="wide")
@@ -36,7 +43,7 @@ with st.spinner("🔍 Chunking paper..."):
     chunks = chunk_pdf(pdf_path)
 
 # Load model for RAG QnA
-model = init_chat_model("gemini-2.0-flash", model_provider="google_genai")
+model = init_chat_model(chat_model, model_provider=chat_model_provider)
 
 # Build QnA chain
 with st.spinner("⚙️ Setting up QnA chain... (this may take a few moments)"):

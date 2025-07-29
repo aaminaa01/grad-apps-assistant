@@ -4,7 +4,22 @@ import time
 
 
 def extract_website_content(urls: list[str]) -> list[tuple[str, str]]:
-    """Extract visible text content from the given URLs using BeautifulSoup."""
+    """
+    Fetch and extract readable text content from a list of web pages.
+
+    This function makes HTTP requests to the provided URLs, parses the HTML 
+    using BeautifulSoup, and extracts visible text while removing non-
+    informative elements such as scripts, styles, headers, footers, and 
+    navigation menus.
+
+    Args:
+        urls (list[str]): A list of website URLs to fetch and parse.
+
+    Returns:
+        list[tuple[str, str]]: A list of tuples where each tuple contains:
+            - the original URL (str)
+            - the cleaned visible text content from the page (str)
+    """
 
     headers = {
         "User-Agent": "Mozilla/5.0"
