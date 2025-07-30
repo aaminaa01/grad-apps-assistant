@@ -18,11 +18,11 @@ import webbrowser
 with open("configs/config.yaml", "r", encoding="utf-8") as f:
     config = yaml.safe_load(f)
 
-embedding_model = config["embedding"]["model"]
-embedding_task_type = config["embedding"]["task_type"]
-embedding_persist_directory = config["embedding"]["persist_directory"]
-chunk_size = config["chunking"]["chunk_size"]
-chunk_overlap = config["chunking"]["chunk_overlap"]
+EMBEDDING_MODEL = config["embedding"]["model"]
+EMBEDDING_TASK_TYPE = config["embedding"]["task_type"]
+EMBEDDING_PERSIST_DIRECTORY = config["embedding"]["persist_directory"]
+CHUNK_SIZE = config["chunking"]["chunk_size"]
+CHUNK_OVERLAP = config["chunking"]["chunk_overlap"]
 
 # Configure logging
 logging.basicConfig(
@@ -49,8 +49,8 @@ def chunk_pdf(pdf_path: str) -> List:
     docs = loader.load()
 
     text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP
     )
 
     chunked_docs = []
@@ -108,14 +108,14 @@ def get_qa_chain(chunked_papers: List, model: BaseChatModel) -> RetrievalQA:
             )
 
     embeddings = GoogleGenerativeAIEmbeddings(
-        model=embedding_model,
-        task_type=embedding_task_type
+        model=EMBEDDING_MODEL,
+        task_type=EMBEDDING_TASK_TYPE
     )
 
     db = Chroma.from_documents(
         documents=chunked_papers,
         embedding=embeddings,
-        persist_directory=embedding_persist_directory
+        persist_directory=EMBEDDING_PERSIST_DIRECTORY
     )
 
     retriever = db.as_retriever()
