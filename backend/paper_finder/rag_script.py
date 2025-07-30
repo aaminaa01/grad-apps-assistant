@@ -21,6 +21,8 @@ with open("configs/config.yaml", "r", encoding="utf-8") as f:
 embedding_model = config["embedding"]["model"]
 embedding_task_type = config["embedding"]["task_type"]
 embedding_persist_directory = config["embedding"]["persist_directory"]
+chunk_size = config["chunking"]["chunk_size"]
+chunk_overlap = config["chunking"]["chunk_overlap"]
 
 # Configure logging
 logging.basicConfig(
@@ -47,8 +49,8 @@ def chunk_pdf(pdf_path: str) -> List:
     docs = loader.load()
 
     text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=500,
-        chunk_overlap=100
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap
     )
 
     chunked_docs = []

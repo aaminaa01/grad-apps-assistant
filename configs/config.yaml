@@ -2,7 +2,23 @@ chat:
   model: "gemini-2.0-flash"
   provider: "google_genai"
 
+chunking:
+  chunk_size: 500
+  chunk_overlap: 100
+
 embedding:
   model: "models/gemini-embedding-exp-03-07"
   task_type: "retrieval_document"
   persist_directory: "./chroma_db"
+
+arxiv_search:
+  top_k_results: 3
+  max_query_length: 300
+  max_docs: 3
+  load_all_available_meta: "True"
+  max_content_chars: 40000
+
+tavily_search:
+  max_search_results: 5
+
+

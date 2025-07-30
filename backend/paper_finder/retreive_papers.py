@@ -1,12 +1,23 @@
+import yaml
 import logging
 import os
 from pathlib import Path
-from langchain_core.prompts import ChatPromptTemplate
+from typing import List, Union
+
+import requests
+from langchain_community.utilities.arxiv import ArxivAPIWrapper
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
-from langchain_community.utilities.arxiv import ArxivAPIWrapper
-import requests
-from typing import List, Union
+from langchain_core.prompts import ChatPromptTemplate
+
+with open("configs/config.yaml", "r", encoding="utf-8") as f:
+    config = yaml.safe_load(f)
+
+max_search_results = config["arxiv_search"]["top_k_results"]
+max_query_length = config["arxiv_search"]["max_query_length"]
+max_docs = config["arxiv_search"]["max_docs"]
+load_all_available_meta = config["arxiv_search"]["load_all_available_meta"]
+max_content_chars = config["arxiv_search"]["max_content_chars"]
 
 # Configure logging
 logging.basicConfig(
@@ -82,11 +93,11 @@ def get_papers(query: str, save_dir: str = "downloaded_papers") -> List:
     arxiv = ArxivAPIWrapper(
         arxiv_search=None,
         arxiv_exceptions=None,
-        top_k_results=3,
-        ARXIV_MAX_QUERY_LENGTH=300,
-        load_max_docs=3,
-        load_all_available_meta=True,
-        doc_content_chars_max=40000
+        top_k_results=max_search_results,
+        ARXIV_MAX_QUERY_LENGTH=max_query_length,
+        load_max_docs=max_docs,
+        load_all_available_meta=load_all_available_meta,
+        doc_content_chars_max=max_content_chars
     )
     docs = arxiv.load(query)
 

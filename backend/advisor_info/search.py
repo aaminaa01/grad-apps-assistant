@@ -1,8 +1,14 @@
 import os
+import yaml
 from langchain_tavily import TavilySearch
 
 from dotenv import load_dotenv
 load_dotenv()
+
+with open("configs/config.yaml", "r", encoding="utf-8") as f:
+    config = yaml.safe_load(f)
+
+max_search_results = config["tavily_search"]["max_search_results"]
 
 
 def find_author_websites(author_name: str) -> list[str]:
@@ -25,7 +31,7 @@ def find_author_websites(author_name: str) -> list[str]:
         f"What are {author_name}'s research, university and personal websites?"
     )
     search_tool = TavilySearch(
-        max_results=5,
+        max_results=max_search_results,
         topic="general",
         tavily_api_key=os.environ.get("TAVILY_API_KEY"),
     )
